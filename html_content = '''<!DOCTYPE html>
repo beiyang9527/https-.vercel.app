@@ -579,4 +579,4 @@ html_content = '''<!DOCTYPE html>
 with open('/mnt/agents/output/520_love.html', 'w', encoding='utf-8') as f:
     f.write(html_content)
 
-print("✅ 表白网站文件已生成！")
+pri)nt("✅ 表白网站文件已生成！"
