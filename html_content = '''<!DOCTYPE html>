@@ -1,0 +1,582 @@
+html_content = '''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="520专属表白网站">
+    <title>520 · 我想对你说</title>
+    <style>
+        @font-face {
+            font-family: 'LoveFont';
+            src: local('PingFang SC'), local('Microsoft YaHei'), local('Segoe UI');
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --rose: #ff6b8a;
+            --rose-light: #ffc2d1;
+            --rose-dark: #e91e63;
+            --gold: #ffd700;
+            --white: #ffffff;
+            --glass: rgba(255,255,255,0.15);
+        }
+        
+        body {
+            font-family: 'LoveFont', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ff6b8a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: white;
+            position: relative;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 粒子背景 */
+        #particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .heart-particle {
+            position: absolute; font-size: 18px;
+            animation: floatUp linear infinite; opacity: 0.6;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0.3); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+        
+        /* 开场遮罩 */
+        #overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 1.2s ease, visibility 1.2s;
+        }
+        #overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .overlay-heart { font-size: 80px; animation: heartbeat 1.2s ease infinite; filter: drop-shadow(0 0 20px var(--rose)); margin-bottom: 30px; }
+        .overlay-text { font-size: 1.5rem; letter-spacing: 8px; margin-bottom: 40px; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .enter-btn {
+            padding: 18px 50px; font-size: 1.2rem; color: white;
+            background: linear-gradient(45deg, var(--rose), var(--rose-dark));
+            border: none; border-radius: 50px; cursor: pointer;
+            letter-spacing: 4px; font-weight: bold;
+            box-shadow: 0 4px 20px rgba(233,30,99,0.4);
+            transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .enter-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 30px rgba(233,30,99,0.6); }
+        .enter-btn::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg); transition: all 0.5s;
+        }
+        .enter-btn:hover::after { left: 100%; }
+        
+        /* 主容器 */
+        .container {
+            position: relative; z-index: 1; max-width: 800px;
+            margin: 0 auto; padding: 20px; opacity: 0; transform: translateY(30px);
+            transition: all 1s ease 0.5s;
+        }
+        .container.show { opacity: 1; transform: translateY(0); }
+        
+        /* 头部 */
+        .header { text-align: center; padding: 60px 20px 40px; }
+        .date-badge {
+            display: inline-block; background: var(--glass); backdrop-filter: blur(10px);
+            padding: 10px 30px; border-radius: 50px; font-size: 1.1rem;
+            letter-spacing: 5px; border: 1px solid rgba(255,255,255,0.3);
+            animation: pulse 2s infinite; margin-bottom: 20px;
+        }
+        @keyframes pulse {
+            0%,100% { transform: scale(1); box-shadow: 0 0 20px rgba(255,107,138,0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,107,138,0.6); }
+        }
+        .main-title {
+            font-size: clamp(2.5rem, 8vw, 4rem); font-weight: bold;
+            text-shadow: 0 0 30px rgba(255,255,255,0.5); margin: 20px 0;
+            background: linear-gradient(to right, #fff, var(--rose-light), #fff);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        .subtitle { font-size: 1.2rem; opacity: 0.9; letter-spacing: 2px; }
+        .big-heart {
+            font-size: 100px; display: block; text-align: center; margin: 30px 0;
+            animation: heartbeat 1.5s ease infinite;
+            filter: drop-shadow(0 0 20px rgba(255,0,0,0.5));
+            cursor: pointer; transition: transform 0.3s;
+        }
+        .big-heart:hover { transform: scale(1.2); }
+        @keyframes heartbeat {
+            0%,100% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+        
+        /* 玻璃卡片 */
+        .card {
+            background: var(--glass); backdrop-filter: blur(20px);
+            border-radius: 30px; padding: 40px; margin: 30px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: fadeInUp 1s ease forwards; opacity: 0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-title {
+            font-size: 1.6rem; margin-bottom: 25px; text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        
+        /* 打字机效果 */
+        .typewriter-box {
+            background: rgba(0,0,0,0.2); border-radius: 20px; padding: 30px;
+            font-size: 1.3rem; line-height: 2; min-height: 200px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .typewriter-text { border-right: 3px solid var(--rose-light); padding-right: 5px; }
+        .cursor-blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { border-color: transparent; } }
+        
+        /* 互动按钮区 */
+        .love-buttons {
+            display: flex; gap: 20px; justify-content: center; margin-top: 30px;
+            flex-wrap: wrap; position: relative; min-height: 80px;
+        }
+        .btn {
+            padding: 16px 40px; border: none; border-radius: 50px;
+            font-size: 1.1rem; cursor: pointer; transition: all 0.3s;
+            font-weight: bold; letter-spacing: 2px; position: relative; overflow: hidden;
+        }
+        .btn-yes {
+            background: linear-gradient(45deg, var(--rose), var(--rose-dark));
+            color: white; box-shadow: 0 4px 15px rgba(233,30,99,0.4);
+        }
+        .btn-no {
+            background: rgba(255,255,255,0.2); color: white;
+            border: 2px solid rgba(255,255,255,0.5);
+            position: absolute;
+        }
+        .btn:hover { transform: translateY(-3px) scale(1.05); }
+        .btn-yes:hover { box-shadow: 0 8px 25px rgba(233,30,99,0.6); }
+        
+        /* 逃跑按钮动画 */
+        @keyframes runAway {
+            0% { transform: translate(0,0) rotate(0deg); }
+            25% { transform: translate(50px,-30px) rotate(10deg); }
+            50% { transform: translate(-40px,-60px) rotate(-10deg); }
+            75% { transform: translate(30px,-20px) rotate(5deg); }
+            100% { transform: translate(0,0) rotate(0deg); }
+        }
+        
+        /* 成功弹窗 */
+        .success-modal {
+            position: fixed; inset: 0; z-index: 999;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .success-modal.show { display: flex; animation: fadeIn 0.5s ease; }
+        .success-heart { font-size: 120px; animation: heartbeat 1s ease infinite; }
+        .success-text { font-size: 2rem; margin: 20px 0; text-align: center; }
+        .success-sub { font-size: 1.2rem; opacity: 0.9; }
+        .close-modal {
+            margin-top: 30px; padding: 12px 30px; background: white; color: var(--rose-dark);
+            border: none; border-radius: 30px; font-size: 1rem; cursor: pointer; font-weight: bold;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        
+        /* 时间线 */
+        .timeline { position: relative; padding: 20px 0; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 2px; height: 100%; background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.5), transparent);
+        }
+        .timeline-item {
+            display: flex; justify-content: center; align-items: center;
+            margin: 30px 0; position: relative;
+        }
+        .timeline-content {
+            background: rgba(255,255,255,0.2); padding: 20px 30px;
+            border-radius: 20px; max-width: 300px; text-align: center;
+            transition: all 0.3s;
+        }
+        .timeline-content:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+        .timeline-dot {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 16px; background: white; border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+        .timeline-time { font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px; }
+        .timeline-text { font-size: 1.05rem; }
+        
+        /* 照片墙 */
+        .gallery {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px; margin-top: 20px;
+        }
+        .gallery-item {
+            aspect-ratio: 1; background: rgba(255,255,255,0.2);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; transition: all 0.3s; cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.1); position: relative; overflow: hidden;
+        }
+        .gallery-item:hover { transform: rotate(3deg) scale(1.1); background: rgba(255,255,255,0.3); z-index: 10; }
+        .gallery-item::after {
+            content: '❤'; position: absolute; bottom: 5px; right: 10px;
+            font-size: 1rem; opacity: 0; transition: opacity 0.3s;
+        }
+        .gallery-item:hover::after { opacity: 1; }
+        .gallery-hint {
+            text-align: center; font-size: 0.9rem; opacity: 0.7; margin-top: 15px;
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center; padding: 60px 20px 40px;
+            font-size: 0.9rem; opacity: 0.8;
+        }
+        .footer-heart { display: inline-block; animation: heartbeat 1.5s ease infinite; }
+        
+        /* 音乐按钮 */
+        .music-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 55px; height: 55px;
+            border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3); color: white; font-size: 1.3rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; z-index: 100; animation: rotate 8s linear infinite paused;
+        }
+        .music-btn.playing { animation-play-state: running; background: rgba(255,107,138,0.4); }
+        .music-btn:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(255,107,138,0.5); }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* 点击特效 */
+        .click-effect {
+            position: fixed; pointer-events: none; z-index: 9999;
+            font-size: 24px; animation: clickFloat 1s ease forwards;
+        }
+        @keyframes clickFloat {
+            0% { opacity: 1; transform: translate(0,0) scale(0.5); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.5); }
+        }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .overlay-heart { font-size: 60px; }
+            .overlay-text { font-size: 1.2rem; letter-spacing: 4px; }
+            .enter-btn { padding: 15px 40px; font-size: 1rem; }
+            .card { padding: 25px; border-radius: 20px; }
+            .big-heart { font-size: 70px; }
+            .typewriter-box { padding: 20px; font-size: 1.1rem; }
+            .timeline::before { left: 20px; }
+            .timeline-item { justify-content: flex-start; padding-left: 50px; }
+            .timeline-dot { left: 20px; }
+            .music-btn { bottom: 20px; right: 20px; width: 50px; height: 50px; }
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <!-- 开场遮罩 -->
+    <div id="overlay">
+        <div class="overlay-heart">💖</div>
+        <div class="overlay-text">有一份心意，想让你看见</div>
+        <button class="enter-btn" onclick="enterSite()">点击进入</button>
+    </div>
+    
+    <!-- 粒子背景 -->
+    <div id="particles"></div>
+    
+    <!-- 音乐按钮 -->
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵</button>
+    
+    <!-- 成功弹窗 -->
+    <div class="success-modal" id="successModal">
+        <div class="success-heart">💍❤️</div>
+        <div class="success-text">TA 答应了！</div>
+        <div class="success-sub">愿你们的故事，从今天开始</div>
+        <button class="close-modal" onclick="closeModal()">太棒了 💕</button>
+    </div>
+    
+    <div class="container" id="mainContainer">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="date-badge">5.20 · 我爱你</div>
+            <h1 class="main-title">做我女朋友好吗</h1>
+            <p class="subtitle">从遇见你的那一刻起，我的世界就不一样了</p>
+            <div class="big-heart" onclick="createHeartBurst(event)">❤️</div>
+        </header>
+        
+        <!-- 表白信 -->
+        <div class="card" style="animation-delay:0.2s">
+            <h2 class="card-title"><span>💌</span><span>给你的信</span><span>💌</span></h2>
+            <div class="typewriter-box">
+                <span class="typewriter-text cursor-blink" id="typewriter"></span>
+            </div>
+            <div class="love-buttons" id="loveButtons">
+                <button class="btn btn-yes" onclick="sayYes()">我愿意 💕</button>
+                <button class="btn btn-no" id="noBtn" onmouseover="runAway()" ontouchstart="runAway()">再想想</button>
+            </div>
+        </div>
+        
+        <!-- 爱的时刻 -->
+        <div class="card" style="animation-delay:0.4s">
+            <h2 class="card-title"><span>⏰</span><span>想和你度过的每一天</span><span>⏰</span></h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">05:20</div>
+                        <div class="timeline-text">清晨醒来，第一眼看到的是你</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">12:00</div>
+                        <div class="timeline-text">一起吃午饭，分享今天的趣事</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">17:20</div>
+                        <div class="timeline-text">下班一起回家，手牵手看夕阳</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">22:00</div>
+                        <div class="timeline-text">睡前说一句：今天也很爱你</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 照片墙 -->
+        <div class="card" style="animation-delay:0.6s">
+            <h2 class="card-title"><span>📸</span><span>我们的回忆</span><span>📸</span></h2>
+            <div class="gallery">
+                <div class="gallery-item" onclick="galleryClick(this)">💑</div>
+                <div class="gallery-item" onclick="galleryClick(this)">🌹</div>
+                <div class="gallery-item" onclick="galleryClick(this)">🎁</div>
+                <div class="gallery-item" onclick="galleryClick(this)">🍰</div>
+                <div class="gallery-item" onclick="galleryClick(this)">🌟</div>
+                <div class="gallery-item" onclick="galleryClick(this)">💍</div>
+            </div>
+            <p class="gallery-hint">点击上面的图标，会有小惊喜哦~</p>
+        </div>
+        
+        <!-- 互动 -->
+        <div class="card" style="text-align:center; animation-delay:0.8s">
+            <h2 class="card-title"><span>🎯</span><span>爱的互动</span><span>🎯</span></h2>
+            <p style="opacity:0.9; margin-bottom:20px;">点击屏幕任意位置，释放你的爱意！</p>
+            <div style="font-size:1.5rem; margin:20px 0;">
+                已收集 <span id="loveCount" style="font-weight:bold; color:var(--rose-light); font-size:2rem;">0</span> 颗爱心
+            </div>
+            <button class="btn btn-yes" onclick="rainHearts()" style="margin-top:10px;">🌧️ 下一场爱心雨</button>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>Made with <span class="footer-heart">❤️</span> for You</p>
+            <p style="margin-top:10px; opacity:0.6;">520 专属 · 愿天下有情人终成眷属</p>
+        </footer>
+    </div>
+
+    <script>
+        // 粒子初始化
+        function initParticles() {
+            const container = document.getElementById('particles');
+            const symbols = ['❤','💖','💕','💗','💓','💝'];
+            for (let i = 0; i < 25; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                heart.innerHTML = symbols[Math.floor(Math.random()*symbols.length)];
+                heart.style.left = Math.random()*100+'%';
+                heart.style.animationDuration = (Math.random()*5+6)+'s';
+                heart.style.animationDelay = Math.random()*5+'s';
+                heart.style.fontSize = (Math.random()*15+12)+'px';
+                container.appendChild(heart);
+            }
+        }
+        
+        // 进入网站
+        function enterSite() {
+            document.getElementById('overlay').classList.add('hidden');
+            document.getElementById('mainContainer').classList.add('show');
+            setTimeout(startTypewriter, 800);
+        }
+        
+        // 打字机效果
+        const letterText = `亲爱的：\n\n今天是 5 月 20 日，我想了很久，决定用这种方式告诉你我的心意。\n\n从第一次遇见你，我的世界就开始变得不一样。你的笑容像阳光，照亮了我原本平淡的日子。每一次和你聊天，我都觉得时间过得太快。\n\n我不知道未来会怎样，但我知道，我想和你一起走过。想陪你看每一次日出日落，想在你难过的时候给你拥抱，想在你开心的时候陪你大笑。\n\n所以，今天我想问你：\n\n做我女朋友，好吗？\n\n—— 一个喜欢你的人 💕`;
+        
+        let typeIndex = 0;
+        function startTypewriter() {
+            const el = document.getElementById('typewriter');
+            el.textContent = '';
+            typeIndex = 0;
+            function type() {
+                if (typeIndex < letterText.length) {
+                    el.textContent += letterText.charAt(typeIndex);
+                    typeIndex++;
+                    setTimeout(type, 50);
+                } else {
+                    el.classList.remove('cursor-blink');
+                }
+            }
+            type();
+        }
+        
+        // 我愿意
+        function sayYes() {
+            document.getElementById('successModal').classList.add('show');
+            createHeartBurst({clientX:window.innerWidth/2, clientY:window.innerHeight/2});
+            rainHearts();
+        }
+        
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+        
+        // 逃跑按钮
+        let runCount = 0;
+        function runAway() {
+            const btn = document.getElementById('noBtn');
+            const container = document.getElementById('loveButtons');
+            const rect = container.getBoundingClientRect();
+            const maxX = rect.width - btn.offsetWidth;
+            const maxY = rect.height - btn.offsetHeight;
+            
+            const x = Math.random() * maxX;
+            const y = Math.random() * maxY;
+            
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+            btn.style.transform = `rotate(${Math.random()*20-10}deg)`;
+            
+            runCount++;
+            if (runCount > 3) {
+                btn.textContent = ['别跑呀 😭','点左边嘛 💕','抓不到我~','试试左边？'][Math.floor(Math.random()*4)];
+            }
+        }
+        
+        // 爱心爆发
+        function createHeartBurst(e) {
+            const x = e.clientX || window.innerWidth/2;
+            const y = e.clientY || window.innerHeight/2;
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'click-effect';
+                heart.textContent = ['❤','💖','💕'][Math.floor(Math.random()*3)];
+                heart.style.left = x+'px'; heart.style.top = y+'px';
+                heart.style.fontSize = (Math.random()*20+15)+'px';
+                const angle = (Math.PI*2*i)/15;
+                const dist = Math.random()*120+60;
+                heart.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+                heart.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+                document.body.appendChild(heart);
+                setTimeout(()=>heart.remove(), 1000);
+            }
+            addLove(15);
+        }
+        
+        // 爱心雨
+        function rainHearts() {
+            const symbols = ['❤','💖','💕','💗','💓','💝','🌹'];
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.style.cssText = `position:fixed;left:${Math.random()*100}%;top:-50px;font-size:${Math.random()*25+15}px;pointer-events:none;z-index:9999;`;
+                    heart.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+                    heart.style.animation = `floatUp ${Math.random()*3+2}s linear forwards`;
+                    document.body.appendChild(heart);
+                    setTimeout(()=>heart.remove(), 5000);
+                }, i*50);
+            }
+            addLove(60);
+        }
+        
+        // 点击计数
+        let loveCount = 0;
+        function addLove(n) {
+            loveCount += n;
+            document.getElementById('loveCount').textContent = loveCount;
+        }
+        
+        // 全局点击特效
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.btn') || e.target.closest('.gallery-item') || e.target.closest('.enter-btn') || e.target.closest('.close-modal')) return;
+            const symbols = ['❤','💖','💕','💗','✨','🌟'];
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+            effect.style.left = e.clientX+'px'; effect.style.top = e.clientY+'px';
+            effect.style.setProperty('--tx', (Math.random()*80-40)+'px');
+            effect.style.setProperty('--ty', (Math.random()*-80-40)+'px');
+            document.body.appendChild(effect);
+            setTimeout(()=>effect.remove(), 1000);
+            addLove(1);
+        });
+        
+        // 相册点击
+        function galleryClick(el) {
+            el.style.transform = 'scale(0.9)';
+            setTimeout(()=>el.style.transform='', 200);
+            const rect = el.getBoundingClientRect();
+            createHeartBurst({clientX:rect.left+rect.width/2, clientY:rect.top+rect.height/2});
+        }
+        
+        // 音乐按钮（模拟）
+        let isPlaying = false;
+        function toggleMusic() {
+            const btn = document.getElementById('musicBtn');
+            isPlaying = !isPlaying;
+            btn.classList.toggle('playing', isPlaying);
+            btn.textContent = isPlaying ? '🎶' : '🎵';
+        }
+        
+        // 滚动动画
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.8s ease forwards';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.card').forEach(card => {
+            card.style.opacity = '0';
+            observer.observe(card);
+        });
+        
+        // 初始化
+        initParticles();
+    </script>
+</body>
+</html>'''
+
+with open('/mnt/agents/output/520_love.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("✅ 表白网站文件已生成！")
